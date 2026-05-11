@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flor & Pudim • Encantos Artesanais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .logo-font { font-family: 'Playfair Display', serif; }
+       
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)),
+                        url('https://i.ibb.co/W47hJtvz/Whats-App-Image-2026-05-09-at-11-31-26.jpg') center/cover no-repeat;
+        }
+        .card-hover:hover { transform: translateY(-12px) scale(1.04); }
+    </style>
+</head>
+<body class="bg-pink-50 text-gray-800">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-14 h-14 bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-3xl">🌸</div>
+                <div>
+                    <h1 class="logo-font text-4xl font-bold tracking-tight text-pink-600">Flor & Pudim</h1>
+                </div>
+            </div>
+           
+            <nav class="hidden md:flex items-center gap-8 text-lg">
+                <a href="#home" class="hover:text-pink-600">Início</a>
+                <a href="#produtos" class="hover:text-pink-600">Produtos</a>
+                <a href="#pedidos" class="hover:text-pink-600">Fazer Pedido</a>
+            </nav>
+            <div class="flex gap-4">
+                <button onclick="toggleCart()" class="relative p-3 hover:bg-pink-100 rounded-2xl">
+                    <i class="fa-solid fa-shopping-cart text-2xl text-pink-600"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-pink-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+                <button onclick="showAdminModal()" class="bg-pink-600 hover:bg-pink-700 text-white px-5 py-2 rounded-2xl font-medium">
+                    👩‍💼 Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section id="home" class="hero-bg h-screen flex items-center text-white">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h2 class="text-6xl md:text-7xl font-bold mb-6 leading-tight">
+                Flores que não murcham<br>
+                <span class="text-yellow-300">e pudins que derretem o coração</span>
+            </h2>
+            <a href="#produtos" class="bg-white text-pink-600 px-10 py-5 rounded-3xl text-xl font-semibold hover:scale-105 transition inline-block">
+                Ver Produtos
+            </a>
+        </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section id="produtos" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-5xl font-bold text-center text-pink-700 mb-12">Nossos Encantos</h2>
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-3xl font-semibold mb-8">🌸 Flores de Papel</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8" id="flores-list"></div>
+                </div>
+                <div>
+                    <h3 class="text-3xl font-semibold mb-8">🍮 Pudins Artesanais</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8" id="pudins-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[200]">
+        <div class="bg-white rounded-3xl w-full max-w-5xl mx-4 max-h-[90vh] overflow-hidden">
+            <div class="p-8 border-b flex justify-between items-center">
+                <h3 class="text-3xl font-bold">📋 Pedidos Recebidos</h3>
+                <div>
+                    <button onclick="exportToCSV()" class="bg-green-600 text-white px-6 py-2 rounded-xl mr-3">📥 Exportar CSV</button>
+                    <button onclick="hideAdminModal()" class="text-4xl text-gray-400 hover:text-gray-600">×</button>
+                </div>
+            </div>
+           
+            <div class="p-8">
+                <input type="password" id="admin-pass" placeholder="Digite a senha"
+                       class="w-full px-6 py-4 rounded-2xl border mb-6" value="flor2026">
+               
+                <button onclick="verPedidos()"
+                        class="bg-pink-600 text-white px-10 py-4 rounded-2xl font-semibold">
+                    Ver Todos os Pedidos
+                </button>
+                <div id="admin-pedidos-list" class="mt-8 max-h-[60vh] overflow-auto space-y-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [
+            { id: 1, name: "Lírio Amarelo", category: "flor", price: 89.90, img: "https://i.ibb.co/5gCjRmwN/0f98ba8f-ba02-435a-9d59-ab06fe1496c2.jpg" },
+            { id: 2, name: "Lírio Roxo e Verde", category: "flor", price: 95.00, img: "https://i.ibb.co/G3CPZCD6/Whats-App-Image-2026-05-09-at-11-29-25-1.jpg" },
+            { id: 3, name: "Lírio Rosa com Amarelo", category: "flor", price: 99.90, img: "https://i.ibb.co/QF7Dh6xM/Whats-App-Image-2026-05-09-at-11-29-25-2.jpg" },
+            { id: 4, name: "Flor Azul", category: "flor", price: 85.00, img: "https://i.ibb.co/N2tRk1qN/Whats-App-Image-2026-05-09-at-11-29-25.jpg" },
+            { id: 5, name: "Lírio Lilás", category: "flor", price: 92.50, img: "https://i.ibb.co/rRfTBVdq/Whats-App-Image-2026-05-09-at-11-29-26-2.jpg" },
+            { id: 6, name: "Tulipa Rosa", category: "flor", price: 79.90, img: "https://i.ibb.co/Q3XsnPY9/Whats-App-Image-2026-05-09-at-11-29-26.jpg" },
+            { id: 7, name: "Buquê com Chocolates", category: "flor", price: 135.00, img: "https://i.ibb.co/fG9jz7Mx/Whats-App-Image-2026-05-09-at-11-34-28.jpg" },
+            { id: 8, name: "Pudim de Leite", category: "pudim", price: 28.90, img: "https://i.ibb.co/W47hJtvz/Whats-App-Image-2026-05-09-at-11-31-26.jpg" }
+        ];
+
+        let cart = [];
+
+        function renderProducts() {
+            const floresList = document.getElementById('flores-list');
+            const pudinsList = document.getElementById('pudins-list');
+            floresList.innerHTML = ''; 
+            pudinsList.innerHTML = '';
+
+            products.forEach(product => {
+                const div = document.createElement('div');
+                div.className = `bg-white rounded-3xl p-6 shadow-xl card-hover border border-pink-100`;
+                div.innerHTML = `
+                    <img src="${product.img}" class="w-full h-52 object-contain mx-auto mb-4 rounded-2xl">
+                    <h4 class="font-semibold text-xl mb-2 text-center">${product.name}</h4>
+                    <p class="text-pink-600 text-2xl font-bold text-center mb-5">R$ ${product.price.toFixed(2)}</p>
+                    <button onclick="addToCart(${product.id})" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-4 rounded-2xl font-medium">
+                        Adicionar ao Carrinho
+                    </button>
+                `;
+                if (product.category === 'flor') floresList.appendChild(div);
+                else pudinsList.appendChild(div);
+            });
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push({...product});
+            updateCartCount();
+            
+            // Notificação
+            const notif = document.createElement('div');
+            notif.style.cssText = "position:fixed; bottom:20px; right:20px; background:#10b981; color:white; padding:16px 24px; border-radius:12px; z-index:1000;";
+            notif.textContent = `${product.name} adicionado!`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2000);
+        }
+
+        function updateCartCount() {
+            document.getElementById('cart-count').textContent = cart.length;
+        }
+
+        function toggleCart() {
+            if (cart.length === 0) {
+                alert("Carrinho vazio!");
+                return;
+            }
+            let texto = "Itens no carrinho:\n\n";
+            cart.forEach(item => texto += `• ${item.name} - R$ ${item.price}\n`);
+            alert(texto);
+        }
+
+        function showAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function hideAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function verPedidos() {
+            const senha = document.getElementById('admin-pass').value;
+            if (senha !== "flor2026") {
+                alert("❌ Senha incorreta!");
+                return;
+            }
+
+            const pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
+            const container = document.getElementById('admin-pedidos-list');
+            container.innerHTML = '';
+
+            if (pedidos.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500 py-12">Nenhum pedido ainda.</p>`;
+                return;
+            }
+
+            // (O resto da função verPedidos que você já tinha)
+            pedidos.forEach((pedido, index) => {
+                let itensHtml = pedido.itens.map(item => `<div class="text-sm">• ${item.name} (R$ ${item.price})</div>`).join('');
+                const div = document.createElement('div');
+                div.className = "bg-white border border-pink-200 rounded-2xl p-6 shadow-sm";
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold text-lg">${pedido.nome}</p>
+                            <p class="text-pink-600">${pedido.whatsapp}</p>
+                            <p class="text-sm text-gray-500 mt-1">${pedido.data}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-xl text-pink-600">R$ ${pedido.total.toFixed(2)}</p>
+                            <button onclick="deletarPedido(${index})" class="text-red-500 text-sm mt-2 hover:underline">Excluir</button>
+                        </div>
+                    </div>
+                    <p class="text-sm mt-3"><strong>Endereço:</strong> ${pedido.endereco}</p>
+                    ${pedido.personalizacao ? `<p class="text-sm mt-2"><strong>Personalização:</strong> ${pedido.personalizacao}</p>` : ''}
+                    <div class="mt-4">${itensHtml}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function deletarPedido(index) {
+            if (!confirm("Tem certeza que deseja excluir este pedido?")) return;
+            let pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
+            pedidos.splice(index, 1);
+            localStorage.setItem('pedidos', JSON.stringify(pedidos));
+            verPedidos();
+        }
+
+        function exportToCSV() {
+            const pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
+            if (pedidos.length === 0) {
+                alert("Nenhum pedido para exportar");
+                return;
+            }
+            let csv = "Data,Nome,WhatsApp,Endereco,Personalizacao,Itens,Total\n";
+            pedidos.forEach(p => {
+                const itens = p.itens.map(i => i.name).join(" | ");
+                csv += `"${p.data}","${p.nome}","${p.whatsapp}","${p.endereco}","${p.personalizacao || ''}","${itens}",${p.total}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pedidos_flor_pudim_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        // Formulário de Pedido
+        function enviarPedido(e) {
+            e.preventDefault();
+            if (cart.length === 0) {
+                alert("Seu carrinho está vazio!");
+                return;
+            }
+            const nome = document.getElementById('nome') ? document.getElementById('nome').value : "Cliente";
+            const whatsapp = document.getElementById('whatsapp') ? document.getElementById('whatsapp').value : "";
+            const endereco = document.getElementById('endereco') ? document.getElementById('endereco').value : "";
+            const personalizacao = document.getElementById('personalizacao') ? document.getElementById('personalizacao').value : "";
+
+            const novoPedido = {
+                id: Date.now(),
+                data: new Date().toLocaleString('pt-BR'),
+                nome: nome,
+                whatsapp: whatsapp,
+                endereco: endereco,
+                personalizacao: personalizacao,
+                itens: cart,
+                total: cart.reduce((acc, item) => acc + item.price, 0)
+            };
+
+            let pedidos = JSON.parse(localStorage.getItem('pedidos')) || [];
+            pedidos.push(novoPedido);
+            localStorage.setItem('pedidos', JSON.stringify(pedidos));
+
+            alert("🎉 Pedido enviado com sucesso!");
+            cart = [];
+            updateCartCount();
+            if (document.getElementById('order-form')) document.getElementById('order-form').reset();
+        }
+
+        window.onload = function() {
+            renderProducts();
+            updateCartCount();
+        };
+    </script>
+</body>
+</html>
